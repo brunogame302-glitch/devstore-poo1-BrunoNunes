@@ -1,6 +1,8 @@
 package br.com.devstore.model;
 
-public class Vestuario extends Produto {
+import br.com.devstore.util.Tributavel;
+
+public class Vestuario extends Produto implements Tributavel {
     private String tamanho;
     private String material;
     private double descontoPromocional;
@@ -52,10 +54,15 @@ public class Vestuario extends Produto {
     }
 
     @Override
+    public double calcularTributo() {
+        return calcularPrecoFinal() * 0.08; // 8% sobre o preco final com desconto
+    }
+
+    @Override
     public String toString() {
         return super.toString() + String.format(
-            " [Vestuario -> Tam: %s | Material: %s | Desconto: %.1f%%]",
-            tamanho, material, descontoPromocional
+            " [Vestuario -> Tam: %s | Material: %s | Desconto: %.1f%% | Tributo: R$ %.2f]",
+            tamanho, material, descontoPromocional, calcularTributo()
         );
     }
 }

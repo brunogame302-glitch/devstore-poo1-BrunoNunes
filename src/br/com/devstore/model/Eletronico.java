@@ -1,6 +1,8 @@
 package br.com.devstore.model;
 
-public class Eletronico extends Produto {
+import br.com.devstore.util.Tributavel;
+
+public class Eletronico extends Produto implements Tributavel {
     private String marca;
     private int mesesGarantia;
 
@@ -35,7 +37,6 @@ public class Eletronico extends Produto {
 
     @Override
     public double calcularPrecoFinal() {
-        // Acrescimo de 5% para garantia estendida acima de 12 meses
         if (mesesGarantia > 12) {
             return precoBase * 1.05;
         }
@@ -43,10 +44,15 @@ public class Eletronico extends Produto {
     }
 
     @Override
+    public double calcularTributo() {
+        return calcularPrecoFinal() * 0.15; // 15% sobre o preco final
+    }
+
+    @Override
     public String toString() {
         return super.toString() + String.format(
-            " [Eletronico -> Marca: %s | Garantia: %d meses]",
-            marca, mesesGarantia
+            " [Eletronico -> Marca: %s | Garantia: %d meses | Tributo: R$ %.2f]",
+            marca, mesesGarantia, calcularTributo()
         );
     }
 }

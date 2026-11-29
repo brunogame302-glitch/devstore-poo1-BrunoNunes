@@ -15,7 +15,7 @@ public class PrincipalDevStore {
         int opcao = -1;
 
         while (opcao != 0) {
-            System.out.println("\n=== DEVSTORE - MODULO 03 ===");
+            System.out.println("\n=== DEVSTORE - MODULO 04 ===");
             System.out.println("1. Cadastrar Item de Vestuario");
             System.out.println("2. Cadastrar Eletronico");
             System.out.println("3. Buscar Produto por Codigo");
