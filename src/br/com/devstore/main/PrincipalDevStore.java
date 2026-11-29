@@ -5,6 +5,8 @@ import br.com.devstore.model.Produto;
 import br.com.devstore.model.Vestuario;
 import br.com.devstore.service.GerenciadorEstoque;
 import br.com.devstore.service.MapaGalpao;
+import br.com.devstore.service.PersistenciaArquivo;
+import java.io.IOException;
 import java.util.Scanner;
 
 public class PrincipalDevStore {
@@ -12,10 +14,20 @@ public class PrincipalDevStore {
         Scanner scanner = new Scanner(System.in);
         GerenciadorEstoque estoque = new GerenciadorEstoque();
         MapaGalpao galpao = new MapaGalpao(4, 5);
+
+        try {
+            int carregados = PersistenciaArquivo.carregarEstoque(estoque);
+            if (carregados > 0) {
+                System.out.println("Estoque carregado do arquivo: " + carregados + " produto(s).");
+            }
+        } catch (IOException e) {
+            System.out.println("Aviso ao carregar arquivo de estoque: " + e.getMessage());
+        }
+
         int opcao = -1;
 
         while (opcao != 0) {
-            System.out.println("\n=== DEVSTORE - MODULO 05 ===");
+            System.out.println("\n=== DEVSTORE - MODULO 06 ===");
             System.out.println("1. Cadastrar Item de Vestuario");
             System.out.println("2. Cadastrar Eletronico");
             System.out.println("3. Buscar Produto por Codigo");
@@ -25,7 +37,9 @@ public class PrincipalDevStore {
             System.out.println("7. Dar Baixa no Estoque (Venda)");
             System.out.println("8. Repor Estoque (Entrada)");
             System.out.println("9. Remover Produto");
-            System.out.println("0. Sair");
+            System.out.println("10. Salvar Estoque em Arquivo (CSV)");
+            System.out.println("11. Recarregar Estoque do Arquivo (CSV)");
+            System.out.println("0. Sair (Salvar automaticamente)");
             System.out.print("Escolha uma opcao: ");
 
             try {
@@ -138,7 +152,33 @@ public class PrincipalDevStore {
                             System.out.println("Produto nao encontrado.");
                         }
                     }
-                    case 0 -> System.out.println("Encerrando o sistema...");
+                    case 10 -> {
+                        try {
+                            PersistenciaArquivo.salvarEstoque(estoque);
+                            System.out.println("Estoque salvo em estoque_devstore.csv!");
+                        } catch (IOException e) {
+                            System.out.println("Erro ao salvar arquivo: " + e.getMessage());
+                        }
+                    }
+                    case 11 -> {
+                        try {
+                            GerenciadorEstoque novoEstoque = new GerenciadorEstoque();
+                            int qtdCarregada = PersistenciaArquivo.carregarEstoque(novoEstoque);
+                            estoque.getProdutos().clear();
+                            estoque.getProdutos().addAll(novoEstoque.getProdutos());
+                            System.out.println("Recarregados " + qtdCarregada + " produto(s) do arquivo.");
+                        } catch (IOException e) {
+                            System.out.println("Erro ao recarregar arquivo: " + e.getMessage());
+                        }
+                    }
+                    case 0 -> {
+                        try {
+                            PersistenciaArquivo.salvarEstoque(estoque);
+                            System.out.println("Estoque salvo em estoque_devstore.csv. Encerrando...");
+                        } catch (IOException e) {
+                            System.out.println("Aviso: nao foi possivel salvar ao sair (" + e.getMessage() + ").");
+                        }
+                    }
                     default -> System.out.println("Opcao invalida.");
                 }
             } catch (NumberFormatException e) {
