@@ -21,7 +21,7 @@ public class MapaGalpao {
             return false;
         }
         if (grade[corredor][prateleira] != null) {
-            return false; // Vaga ja ocupada
+            return false;
         }
         grade[corredor][prateleira] = produto;
         return true;
@@ -36,6 +36,22 @@ public class MapaGalpao {
 
     public boolean posicaoValida(int corredor, int prateleira) {
         return corredor >= 0 && corredor < corredores && prateleira >= 0 && prateleira < prateleiras;
+    }
+
+    public int contarVagasOcupadas() {
+        int ocupadas = 0;
+        for (int i = 0; i < corredores; i++) {
+            for (int j = 0; j < prateleiras; j++) {
+                if (grade[i][j] != null) {
+                    ocupadas++;
+                }
+            }
+        }
+        return ocupadas;
+    }
+
+    public int getTotalVagas() {
+        return corredores * prateleiras;
     }
 
     public void exibirMapa() {

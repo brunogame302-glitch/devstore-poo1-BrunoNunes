@@ -6,6 +6,7 @@ import br.com.devstore.model.Vestuario;
 import br.com.devstore.service.GerenciadorEstoque;
 import br.com.devstore.service.MapaGalpao;
 import br.com.devstore.service.PersistenciaArquivo;
+import br.com.devstore.service.RelatorioService;
 import br.com.devstore.util.EstoqueInsuficienteException;
 import br.com.devstore.util.ProdutoNaoEncontradoException;
 import java.io.IOException;
@@ -16,6 +17,7 @@ public class PrincipalDevStore {
         Scanner scanner = new Scanner(System.in);
         GerenciadorEstoque estoque = new GerenciadorEstoque();
         MapaGalpao galpao = new MapaGalpao(4, 5);
+        RelatorioService relatorio = new RelatorioService();
 
         try {
             int carregados = PersistenciaArquivo.carregarEstoque(estoque);
@@ -29,7 +31,7 @@ public class PrincipalDevStore {
         int opcao = -1;
 
         while (opcao != 0) {
-            System.out.println("\n=== DEVSTORE - MODULO 07 ===");
+            System.out.println("\n=== DEVSTORE - MODULO 08 ===");
             System.out.println("1. Cadastrar Item de Vestuario");
             System.out.println("2. Cadastrar Eletronico");
             System.out.println("3. Buscar Produto por Codigo");
@@ -41,6 +43,7 @@ public class PrincipalDevStore {
             System.out.println("9. Remover Produto");
             System.out.println("10. Salvar Estoque em Arquivo (CSV)");
             System.out.println("11. Recarregar Estoque do Arquivo (CSV)");
+            System.out.println("12. Exibir Relatorio Gerencial");
             System.out.println("0. Sair (Salvar automaticamente)");
             System.out.print("Escolha uma opcao: ");
 
@@ -148,6 +151,7 @@ public class PrincipalDevStore {
                         estoque.getProdutos().addAll(novoEstoque.getProdutos());
                         System.out.println("Recarregados " + qtdCarregada + " produto(s) do arquivo.");
                     }
+                    case 12 -> relatorio.exibirResumoEstoque(estoque, galpao);
                     case 0 -> {
                         try {
                             PersistenciaArquivo.salvarEstoque(estoque);
