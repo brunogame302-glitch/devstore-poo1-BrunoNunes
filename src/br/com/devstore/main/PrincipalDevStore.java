@@ -10,6 +10,7 @@ import br.com.devstore.service.RelatorioService;
 import br.com.devstore.util.EstoqueInsuficienteException;
 import br.com.devstore.util.ProdutoNaoEncontradoException;
 import java.io.IOException;
+import java.util.List;
 import java.util.Scanner;
 
 public class PrincipalDevStore {
@@ -31,7 +32,7 @@ public class PrincipalDevStore {
         int opcao = -1;
 
         while (opcao != 0) {
-            System.out.println("\n=== DEVSTORE - MODULO 08 ===");
+            System.out.println("\n=== DEVSTORE - MODULO 09 (FINAL) ===");
             System.out.println("1. Cadastrar Item de Vestuario");
             System.out.println("2. Cadastrar Eletronico");
             System.out.println("3. Buscar Produto por Codigo");
@@ -44,6 +45,8 @@ public class PrincipalDevStore {
             System.out.println("10. Salvar Estoque em Arquivo (CSV)");
             System.out.println("11. Recarregar Estoque do Arquivo (CSV)");
             System.out.println("12. Exibir Relatorio Gerencial");
+            System.out.println("13. Buscar Produto por Nome");
+            System.out.println("14. Listar Produtos Ordenados por Preco Final");
             System.out.println("0. Sair (Salvar automaticamente)");
             System.out.print("Escolha uma opcao: ");
 
@@ -152,6 +155,20 @@ public class PrincipalDevStore {
                         System.out.println("Recarregados " + qtdCarregada + " produto(s) do arquivo.");
                     }
                     case 12 -> relatorio.exibirResumoEstoque(estoque, galpao);
+                    case 13 -> {
+                        System.out.print("Digite parte do nome para buscar: ");
+                        String termo = scanner.nextLine();
+                        List<Produto> resultados = estoque.buscarProdutosPorNome(termo);
+                        if (resultados.isEmpty()) {
+                            System.out.println("Nenhum produto encontrado com \"" + termo + "\".");
+                        } else {
+                            System.out.println("\n--- RESULTADOS DA BUSCA (" + resultados.size() + ") ---");
+                            for (Produto p : resultados) {
+                                System.out.println(p);
+                            }
+                        }
+                    }
+                    case 14 -> estoque.listarOrdenadosPorPrecoFinal();
                     case 0 -> {
                         try {
                             PersistenciaArquivo.salvarEstoque(estoque);

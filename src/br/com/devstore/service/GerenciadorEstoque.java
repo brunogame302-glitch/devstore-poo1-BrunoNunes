@@ -4,6 +4,7 @@ import br.com.devstore.model.Produto;
 import br.com.devstore.util.EstoqueInsuficienteException;
 import br.com.devstore.util.ProdutoNaoEncontradoException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class GerenciadorEstoque {
@@ -19,7 +20,7 @@ public class GerenciadorEstoque {
         }
         try {
             buscarProdutoPorCodigo(produto.getCodigo());
-            return false; // Ja existe produto com esse codigo
+            return false;
         } catch (ProdutoNaoEncontradoException e) {
             produtos.add(produto);
             return true;
@@ -33,6 +34,34 @@ public class GerenciadorEstoque {
             }
         }
         throw new ProdutoNaoEncontradoException(codigo);
+    }
+
+    public List<Produto> buscarProdutosPorNome(String termo) {
+        List<Produto> encontrados = new ArrayList<>();
+        if (termo == null || termo.trim().isEmpty()) {
+            return encontrados;
+        }
+        String filtro = termo.trim().toLowerCase();
+        for (Produto p : produtos) {
+            if (p.getNome().toLowerCase().contains(filtro)) {
+                encontrados.add(p);
+            }
+        }
+        return encontrados;
+    }
+
+    public void listarOrdenadosPorPrecoFinal() {
+        if (produtos.isEmpty()) {
+            System.out.println("Nenhum produto cadastrado no estoque.");
+            return;
+        }
+        List<Produto> copiaOrdenada = new ArrayList<>(produtos);
+        copiaOrdenada.sort(Comparator.comparingDouble(Produto::calcularPrecoFinal));
+
+        System.out.println("\n--- PRODUTOS ORDENADOS POR PRECO FINAL (" + copiaOrdenada.size() + " itens) ---");
+        for (int i = 0; i < copiaOrdenada.size(); i++) {
+            System.out.println((i + 1) + ". " + copiaOrdenada.get(i));
+        }
     }
 
     public void darBaixaEstoque(int codigo, int quantidadeSaida)
