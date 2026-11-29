@@ -3,20 +3,24 @@ package br.com.devstore.main;
 import br.com.devstore.model.Produto;
 import br.com.devstore.model.Vestuario;
 import br.com.devstore.service.GerenciadorEstoque;
+import br.com.devstore.service.MapaGalpao;
 import java.util.Scanner;
 
 public class PrincipalDevStore {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         GerenciadorEstoque estoque = new GerenciadorEstoque(50);
+        MapaGalpao galpao = new MapaGalpao(4, 5); // 4 corredores (0 a 3), 5 prateleiras (0 a 4)
         int opcao = -1;
 
         while (opcao != 0) {
-            System.out.println("\n=== DEVSTORE - MODULO 01 ===");
+            System.out.println("\n=== DEVSTORE - MODULO 02 ===");
             System.out.println("1. Cadastrar Produto Comum");
             System.out.println("2. Cadastrar Item de Vestuario");
             System.out.println("3. Buscar Produto por Codigo");
             System.out.println("4. Listar Produtos");
+            System.out.println("5. Alocar Produto no Galpao (Matriz 2D)");
+            System.out.println("6. Exibir Mapa do Galpao");
             System.out.println("0. Sair");
             System.out.print("Escolha uma opcao: ");
 
@@ -75,6 +79,26 @@ public class PrincipalDevStore {
                         }
                     }
                     case 4 -> estoque.listarProdutos();
+                    case 5 -> {
+                        System.out.print("Codigo do produto a alocar: ");
+                        int codAlocar = Integer.parseInt(scanner.nextLine().trim());
+                        Produto prodAlocar = estoque.buscarProdutoPorCodigo(codAlocar);
+                        if (prodAlocar == null) {
+                            System.out.println("Produto nao encontrado no estoque. Cadastre primeiro.");
+                            break;
+                        }
+                        System.out.print("Corredor (0 a 3): ");
+                        int corredor = Integer.parseInt(scanner.nextLine().trim());
+                        System.out.print("Prateleira (0 a 4): ");
+                        int prateleira = Integer.parseInt(scanner.nextLine().trim());
+
+                        if (galpao.alocarProduto(corredor, prateleira, prodAlocar)) {
+                            System.out.println("Produto alocado na posicao [" + corredor + "][" + prateleira + "]!");
+                        } else {
+                            System.out.println("Falha ao alocar: posicao invalida ou ja ocupada.");
+                        }
+                    }
+                    case 6 -> galpao.exibirMapa();
                     case 0 -> System.out.println("Encerrando o sistema...");
                     default -> System.out.println("Opcao invalida.");
                 }
