@@ -1,6 +1,8 @@
 package br.com.devstore.service;
 
 import br.com.devstore.model.Produto;
+import br.com.devstore.util.EstoqueInsuficienteException;
+import br.com.devstore.util.ProdutoNaoEncontradoException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,52 +17,50 @@ public class GerenciadorEstoque {
         if (produto == null) {
             return false;
         }
-        if (buscarProdutoPorCodigo(produto.getCodigo()) != null) {
-            return false;
+        try {
+            buscarProdutoPorCodigo(produto.getCodigo());
+            return false; // Ja existe produto com esse codigo
+        } catch (ProdutoNaoEncontradoException e) {
+            produtos.add(produto);
+            return true;
         }
-        produtos.add(produto);
-        return true;
     }
 
-    public Produto buscarProdutoPorCodigo(int codigo) {
+    public Produto buscarProdutoPorCodigo(int codigo) throws ProdutoNaoEncontradoException {
         for (Produto p : produtos) {
             if (p.getCodigo() == codigo) {
                 return p;
             }
         }
-        return null;
+        throw new ProdutoNaoEncontradoException(codigo);
     }
 
-    public boolean darBaixaEstoque(int codigo, int quantidadeSaida) {
+    public void darBaixaEstoque(int codigo, int quantidadeSaida)
+            throws ProdutoNaoEncontradoException, EstoqueInsuficienteException {
         if (quantidadeSaida <= 0) {
             throw new IllegalArgumentException("A quantidade de saida deve ser maior que zero.");
         }
         Produto p = buscarProdutoPorCodigo(codigo);
-        if (p == null || p.getQuantidade() < quantidadeSaida) {
-            return false;
+        if (p.getQuantidade() < quantidadeSaida) {
+            throw new EstoqueInsuficienteException(
+                "Saldo insuficiente para o produto " + p.getNome()
+                + " (disponivel: " + p.getQuantidade() + ", solicitado: " + quantidadeSaida + ")."
+            );
         }
         p.setQuantidade(p.getQuantidade() - quantidadeSaida);
-        return true;
     }
 
-    public boolean reporEstoque(int codigo, int quantidadeEntrada) {
+    public void reporEstoque(int codigo, int quantidadeEntrada) throws ProdutoNaoEncontradoException {
         if (quantidadeEntrada <= 0) {
             throw new IllegalArgumentException("A quantidade de entrada deve ser maior que zero.");
         }
         Produto p = buscarProdutoPorCodigo(codigo);
-        if (p == null) {
-            return false;
-        }
         p.setQuantidade(p.getQuantidade() + quantidadeEntrada);
-        return true;
     }
 
-    public boolean removerProduto(int codigo) {
+    public void removerProduto(int codigo) throws ProdutoNaoEncontradoException {
         Produto p = buscarProdutoPorCodigo(codigo);
-        if (p == null) {
-            return false;
-        }
-        return produtos.remove(p);
+        produtos.remove(p);
     }
 
     public void listarProdutos() {

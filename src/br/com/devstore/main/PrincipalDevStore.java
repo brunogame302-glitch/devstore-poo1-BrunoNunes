@@ -6,6 +6,8 @@ import br.com.devstore.model.Vestuario;
 import br.com.devstore.service.GerenciadorEstoque;
 import br.com.devstore.service.MapaGalpao;
 import br.com.devstore.service.PersistenciaArquivo;
+import br.com.devstore.util.EstoqueInsuficienteException;
+import br.com.devstore.util.ProdutoNaoEncontradoException;
 import java.io.IOException;
 import java.util.Scanner;
 
@@ -27,7 +29,7 @@ public class PrincipalDevStore {
         int opcao = -1;
 
         while (opcao != 0) {
-            System.out.println("\n=== DEVSTORE - MODULO 06 ===");
+            System.out.println("\n=== DEVSTORE - MODULO 07 ===");
             System.out.println("1. Cadastrar Item de Vestuario");
             System.out.println("2. Cadastrar Eletronico");
             System.out.println("3. Buscar Produto por Codigo");
@@ -94,21 +96,13 @@ public class PrincipalDevStore {
                         System.out.print("Digite o codigo para busca: ");
                         int codigoBusca = Integer.parseInt(scanner.nextLine().trim());
                         Produto encontrado = estoque.buscarProdutoPorCodigo(codigoBusca);
-                        if (encontrado != null) {
-                            System.out.println("Encontrado: " + encontrado);
-                        } else {
-                            System.out.println("Produto com codigo " + codigoBusca + " nao encontrado.");
-                        }
+                        System.out.println("Encontrado: " + encontrado);
                     }
                     case 4 -> estoque.listarProdutos();
                     case 5 -> {
                         System.out.print("Codigo do produto a alocar: ");
                         int codAlocar = Integer.parseInt(scanner.nextLine().trim());
                         Produto prodAlocar = estoque.buscarProdutoPorCodigo(codAlocar);
-                        if (prodAlocar == null) {
-                            System.out.println("Produto nao encontrado no estoque. Cadastre primeiro.");
-                            break;
-                        }
                         System.out.print("Corredor (0 a 3): ");
                         int corredor = Integer.parseInt(scanner.nextLine().trim());
                         System.out.print("Prateleira (0 a 4): ");
@@ -126,50 +120,33 @@ public class PrincipalDevStore {
                         int cod = Integer.parseInt(scanner.nextLine().trim());
                         System.out.print("Quantidade vendida (baixa): ");
                         int qtdSaida = Integer.parseInt(scanner.nextLine().trim());
-                        if (estoque.darBaixaEstoque(cod, qtdSaida)) {
-                            System.out.println("Baixa realizada com sucesso!");
-                        } else {
-                            System.out.println("Falha na baixa: produto inexistente ou saldo insuficiente.");
-                        }
+                        estoque.darBaixaEstoque(cod, qtdSaida);
+                        System.out.println("Baixa realizada com sucesso!");
                     }
                     case 8 -> {
                         System.out.print("Codigo do produto: ");
                         int cod = Integer.parseInt(scanner.nextLine().trim());
                         System.out.print("Quantidade recebida (reposicao): ");
                         int qtdEntrada = Integer.parseInt(scanner.nextLine().trim());
-                        if (estoque.reporEstoque(cod, qtdEntrada)) {
-                            System.out.println("Estoque reposto com sucesso!");
-                        } else {
-                            System.out.println("Falha na reposicao: produto nao encontrado.");
-                        }
+                        estoque.reporEstoque(cod, qtdEntrada);
+                        System.out.println("Estoque reposto com sucesso!");
                     }
                     case 9 -> {
                         System.out.print("Codigo do produto a remover: ");
                         int cod = Integer.parseInt(scanner.nextLine().trim());
-                        if (estoque.removerProduto(cod)) {
-                            System.out.println("Produto removido do estoque!");
-                        } else {
-                            System.out.println("Produto nao encontrado.");
-                        }
+                        estoque.removerProduto(cod);
+                        System.out.println("Produto removido do estoque!");
                     }
                     case 10 -> {
-                        try {
-                            PersistenciaArquivo.salvarEstoque(estoque);
-                            System.out.println("Estoque salvo em estoque_devstore.csv!");
-                        } catch (IOException e) {
-                            System.out.println("Erro ao salvar arquivo: " + e.getMessage());
-                        }
+                        PersistenciaArquivo.salvarEstoque(estoque);
+                        System.out.println("Estoque salvo em estoque_devstore.csv!");
                     }
                     case 11 -> {
-                        try {
-                            GerenciadorEstoque novoEstoque = new GerenciadorEstoque();
-                            int qtdCarregada = PersistenciaArquivo.carregarEstoque(novoEstoque);
-                            estoque.getProdutos().clear();
-                            estoque.getProdutos().addAll(novoEstoque.getProdutos());
-                            System.out.println("Recarregados " + qtdCarregada + " produto(s) do arquivo.");
-                        } catch (IOException e) {
-                            System.out.println("Erro ao recarregar arquivo: " + e.getMessage());
-                        }
+                        GerenciadorEstoque novoEstoque = new GerenciadorEstoque();
+                        int qtdCarregada = PersistenciaArquivo.carregarEstoque(novoEstoque);
+                        estoque.getProdutos().clear();
+                        estoque.getProdutos().addAll(novoEstoque.getProdutos());
+                        System.out.println("Recarregados " + qtdCarregada + " produto(s) do arquivo.");
                     }
                     case 0 -> {
                         try {
@@ -183,8 +160,12 @@ public class PrincipalDevStore {
                 }
             } catch (NumberFormatException e) {
                 System.out.println("Erro: digite um numero valido.");
+            } catch (ProdutoNaoEncontradoException | EstoqueInsuficienteException e) {
+                System.out.println("Erro de operacao: " + e.getMessage());
             } catch (IllegalArgumentException e) {
                 System.out.println("Erro de validacao: " + e.getMessage());
+            } catch (IOException e) {
+                System.out.println("Erro de arquivo: " + e.getMessage());
             }
         }
 
