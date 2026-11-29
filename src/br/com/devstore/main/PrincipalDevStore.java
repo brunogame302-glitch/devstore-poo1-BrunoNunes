@@ -10,18 +10,21 @@ import java.util.Scanner;
 public class PrincipalDevStore {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        GerenciadorEstoque estoque = new GerenciadorEstoque(50);
+        GerenciadorEstoque estoque = new GerenciadorEstoque();
         MapaGalpao galpao = new MapaGalpao(4, 5);
         int opcao = -1;
 
         while (opcao != 0) {
-            System.out.println("\n=== DEVSTORE - MODULO 04 ===");
+            System.out.println("\n=== DEVSTORE - MODULO 05 ===");
             System.out.println("1. Cadastrar Item de Vestuario");
             System.out.println("2. Cadastrar Eletronico");
             System.out.println("3. Buscar Produto por Codigo");
             System.out.println("4. Listar Produtos");
             System.out.println("5. Alocar Produto no Galpao (Matriz 2D)");
             System.out.println("6. Exibir Mapa do Galpao");
+            System.out.println("7. Dar Baixa no Estoque (Venda)");
+            System.out.println("8. Repor Estoque (Entrada)");
+            System.out.println("9. Remover Produto");
             System.out.println("0. Sair");
             System.out.print("Escolha uma opcao: ");
 
@@ -49,7 +52,7 @@ public class PrincipalDevStore {
                         if (estoque.cadastrarProduto(v)) {
                             System.out.println("Vestuario cadastrado com sucesso!");
                         } else {
-                            System.out.println("Nao foi possivel cadastrar (codigo duplicado ou estoque cheio).");
+                            System.out.println("Nao foi possivel cadastrar (codigo duplicado).");
                         }
                     }
                     case 2 -> {
@@ -70,7 +73,7 @@ public class PrincipalDevStore {
                         if (estoque.cadastrarProduto(e)) {
                             System.out.println("Eletronico cadastrado com sucesso!");
                         } else {
-                            System.out.println("Nao foi possivel cadastrar (codigo duplicado ou estoque cheio).");
+                            System.out.println("Nao foi possivel cadastrar (codigo duplicado).");
                         }
                     }
                     case 3 -> {
@@ -104,6 +107,37 @@ public class PrincipalDevStore {
                         }
                     }
                     case 6 -> galpao.exibirMapa();
+                    case 7 -> {
+                        System.out.print("Codigo do produto: ");
+                        int cod = Integer.parseInt(scanner.nextLine().trim());
+                        System.out.print("Quantidade vendida (baixa): ");
+                        int qtdSaida = Integer.parseInt(scanner.nextLine().trim());
+                        if (estoque.darBaixaEstoque(cod, qtdSaida)) {
+                            System.out.println("Baixa realizada com sucesso!");
+                        } else {
+                            System.out.println("Falha na baixa: produto inexistente ou saldo insuficiente.");
+                        }
+                    }
+                    case 8 -> {
+                        System.out.print("Codigo do produto: ");
+                        int cod = Integer.parseInt(scanner.nextLine().trim());
+                        System.out.print("Quantidade recebida (reposicao): ");
+                        int qtdEntrada = Integer.parseInt(scanner.nextLine().trim());
+                        if (estoque.reporEstoque(cod, qtdEntrada)) {
+                            System.out.println("Estoque reposto com sucesso!");
+                        } else {
+                            System.out.println("Falha na reposicao: produto nao encontrado.");
+                        }
+                    }
+                    case 9 -> {
+                        System.out.print("Codigo do produto a remover: ");
+                        int cod = Integer.parseInt(scanner.nextLine().trim());
+                        if (estoque.removerProduto(cod)) {
+                            System.out.println("Produto removido do estoque!");
+                        } else {
+                            System.out.println("Produto nao encontrado.");
+                        }
+                    }
                     case 0 -> System.out.println("Encerrando o sistema...");
                     default -> System.out.println("Opcao invalida.");
                 }
