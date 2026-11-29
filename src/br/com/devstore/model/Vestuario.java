@@ -47,6 +47,11 @@ public class Vestuario extends Produto {
     }
 
     @Override
+    public double calcularPrecoFinal() {
+        return precoBase * (1.0 - (descontoPromocional / 100.0));
+    }
+
+    @Override
     public String toString() {
         return super.toString() + String.format(
             " [Vestuario -> Tam: %s | Material: %s | Desconto: %.1f%%]",

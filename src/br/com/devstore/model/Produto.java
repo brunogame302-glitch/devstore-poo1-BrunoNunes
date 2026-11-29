@@ -1,6 +1,6 @@
 package br.com.devstore.model;
 
-public class Produto {
+public abstract class Produto {
     protected int codigo;
     protected String nome;
     protected double precoBase;
@@ -57,15 +57,13 @@ public class Produto {
         this.quantidade = quantidade;
     }
 
-    public double calcularPrecoFinal() {
-        return precoBase;
-    }
+    public abstract double calcularPrecoFinal();
 
     @Override
     public String toString() {
         return String.format(
-            "[Codigo: %d | Nome: %s | Preco Base: R$ %.2f | Qtd: %d]",
-            codigo, nome, precoBase, quantidade
+            "[Codigo: %d | Nome: %s | Preco Base: R$ %.2f | Preco Final: R$ %.2f | Qtd: %d]",
+            codigo, nome, precoBase, calcularPrecoFinal(), quantidade
         );
     }
 }

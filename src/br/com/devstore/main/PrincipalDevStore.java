@@ -1,5 +1,6 @@
 package br.com.devstore.main;
 
+import br.com.devstore.model.Eletronico;
 import br.com.devstore.model.Produto;
 import br.com.devstore.model.Vestuario;
 import br.com.devstore.service.GerenciadorEstoque;
@@ -10,13 +11,13 @@ public class PrincipalDevStore {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         GerenciadorEstoque estoque = new GerenciadorEstoque(50);
-        MapaGalpao galpao = new MapaGalpao(4, 5); // 4 corredores (0 a 3), 5 prateleiras (0 a 4)
+        MapaGalpao galpao = new MapaGalpao(4, 5);
         int opcao = -1;
 
         while (opcao != 0) {
-            System.out.println("\n=== DEVSTORE - MODULO 02 ===");
-            System.out.println("1. Cadastrar Produto Comum");
-            System.out.println("2. Cadastrar Item de Vestuario");
+            System.out.println("\n=== DEVSTORE - MODULO 03 ===");
+            System.out.println("1. Cadastrar Item de Vestuario");
+            System.out.println("2. Cadastrar Eletronico");
             System.out.println("3. Buscar Produto por Codigo");
             System.out.println("4. Listar Produtos");
             System.out.println("5. Alocar Produto no Galpao (Matriz 2D)");
@@ -37,10 +38,16 @@ public class PrincipalDevStore {
                         double preco = Double.parseDouble(scanner.nextLine().trim().replace(",", "."));
                         System.out.print("Quantidade: ");
                         int qtd = Integer.parseInt(scanner.nextLine().trim());
+                        System.out.print("Tamanho (P/M/G): ");
+                        String tamanho = scanner.nextLine();
+                        System.out.print("Material: ");
+                        String material = scanner.nextLine();
+                        System.out.print("Desconto promocional (%): ");
+                        double desconto = Double.parseDouble(scanner.nextLine().trim().replace(",", "."));
 
-                        Produto p = new Produto(codigo, nome, preco, qtd);
-                        if (estoque.cadastrarProduto(p)) {
-                            System.out.println("Produto cadastrado com sucesso!");
+                        Vestuario v = new Vestuario(codigo, nome, preco, qtd, tamanho, material, desconto);
+                        if (estoque.cadastrarProduto(v)) {
+                            System.out.println("Vestuario cadastrado com sucesso!");
                         } else {
                             System.out.println("Nao foi possivel cadastrar (codigo duplicado ou estoque cheio).");
                         }
@@ -54,16 +61,14 @@ public class PrincipalDevStore {
                         double preco = Double.parseDouble(scanner.nextLine().trim().replace(",", "."));
                         System.out.print("Quantidade: ");
                         int qtd = Integer.parseInt(scanner.nextLine().trim());
-                        System.out.print("Tamanho (P/M/G): ");
-                        String tamanho = scanner.nextLine();
-                        System.out.print("Material: ");
-                        String material = scanner.nextLine();
-                        System.out.print("Desconto promocional (%): ");
-                        double desconto = Double.parseDouble(scanner.nextLine().trim().replace(",", "."));
+                        System.out.print("Marca: ");
+                        String marca = scanner.nextLine();
+                        System.out.print("Garantia (meses): ");
+                        int garantia = Integer.parseInt(scanner.nextLine().trim());
 
-                        Vestuario v = new Vestuario(codigo, nome, preco, qtd, tamanho, material, desconto);
-                        if (estoque.cadastrarProduto(v)) {
-                            System.out.println("Vestuario cadastrado com sucesso!");
+                        Produto e = new Eletronico(codigo, nome, preco, qtd, marca, garantia);
+                        if (estoque.cadastrarProduto(e)) {
+                            System.out.println("Eletronico cadastrado com sucesso!");
                         } else {
                             System.out.println("Nao foi possivel cadastrar (codigo duplicado ou estoque cheio).");
                         }
